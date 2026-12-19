@@ -7,7 +7,8 @@ and CAC / LTV / payback by acquisition channel. It is built on Olist's two publi
 Not affiliated with Olist. Data © Olist, published on Kaggle under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The raw files are
 downloaded at run time and never committed. The aggregates below carry the same licence and are
-non-commercial.
+non-commercial. The code is MIT ([LICENSE](LICENSE)); security reports go through
+[SECURITY.md](SECURITY.md).
 
 ## Real and modeled
 

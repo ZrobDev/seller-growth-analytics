@@ -4,7 +4,8 @@
 
 Growth analytics (funnel, cohorts, MRR movements, CAC/LTV/payback) for a marketplace's
 small-business sellers, built on Olist's public Kaggle datasets: Kaggle -> DuckDB -> dbt. The repo
-is private now and goes public later, so write everything as if it were public.
+is public (since 2026-12-19): everything committed, including history, PR bodies and PR artifacts,
+is published.
 
 `AGENTS.md` is the canonical instruction file; `CLAUDE.md` is a relative symlink to it. Edit `AGENTS.md` only.
 
