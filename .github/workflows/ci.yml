@@ -1,0 +1,52 @@
+# CI: ruff + pytest through the owner's reusable workflow, plus a full dbt build on the real Olist
+# data. pull_request only: a push to main repeats what the PR already proved.
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    uses: ZrobDev/devops-pipeline/.github/workflows/python-ci.yml@v1   # own repo: tag; third parties: SHA
+    with:
+      python-version: "3.13"
+      ruff: true
+
+  warehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install from the lockfile (fails if the lock is stale)
+        run: uv sync --frozen
+      - name: ruff format
+        run: uv run ruff format --check .
+      # The cache only saves a download. `sga download` re-checks every file's sha256 against
+      # SOURCES.lock and replaces anything that does not match, so a bad cache cannot reach dbt.
+      - name: Restore the pinned Olist files
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/raw
+          key: olist-raw-${{ hashFiles('SOURCES.lock') }}
+      - name: Download (pinned versions, sha256-checked)
+        run: uv run sga download
+      - name: Load into DuckDB
+        run: uv run sga load
+      - name: dbt build (models and every test)
+        run: uv run dbt build --project-dir dbt --profiles-dir dbt
+      - name: pytest against the built warehouse
+        run: uv run pytest -q
