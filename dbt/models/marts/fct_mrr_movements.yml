@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: fct_mrr_movements
+    description: >
+      One row per month: the MRR bridge (starting + movements = ending) aggregated from
+      int_seller_months. Seller activity and GMV are real; MRR, ARR and NRR are modeled.
+    columns:
+      - name: month
+        description: Calendar month (first day). Real.
+        data_tests: [unique, not_null]
+      - name: starting_mrr
+        description: Sum of sellers' previous-month MRR (modeled).
+      - name: new_mrr
+        description: MRR added by sellers subscribing for the first time (modeled, positive).
+      - name: expansion_mrr
+        description: MRR increase from already-subscribed sellers (modeled, positive).
+      - name: contraction_mrr
+        description: MRR decrease from still-subscribed sellers (modeled, negative).
+      - name: churned_mrr
+        description: MRR lost from sellers who churned (modeled, negative).
+      - name: reactivation_mrr
+        description: MRR added by previously churned sellers returning (modeled, positive).
+      - name: ending_mrr
+        description: Sum of sellers' MRR for the month (modeled).
+      - name: arr
+        description: ending_mrr times 12 (modeled).
+      - name: subscribed_sellers
+        description: Sellers subscribed in the month (modeled subscription rule over real activity).
+      - name: new_sellers
+        description: Sellers with a new movement (modeled subscription over real activity).
+      - name: churned_sellers
+        description: Sellers with a churn movement (modeled subscription over real activity).
+      - name: reactivated_sellers
+        description: Sellers with a reactivation movement (modeled subscription over real activity).
+      - name: churned_sellers_linked
+        description: Churn movements of funnel-linked sellers (modeled subscription, real funnel link).
+      - name: gmv
+        description: Delivered-order item revenue of all sellers in the month (real).
+      - name: nrr
+        description: Monthly net revenue retention, (starting + expansion + contraction + churn) / starting, excluding new and reactivation; null when starting is 0 (modeled, double).

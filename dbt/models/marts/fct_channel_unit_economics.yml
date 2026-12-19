@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: fct_channel_unit_economics
+    description: >
+      One row per output channel (origins with fewer than min_n spine sellers are folded into
+      'other'). MQLs, deals and activation are real; spend, ARPA, churn events, at-risk months,
+      churn rate, CAC, LTV, LTV/CAC and payback are modeled (churn follows the modeled subscription).
+    columns:
+      - name: channel
+        description: Output channel (MQL origin, or 'other' for folded origins); real.
+        data_tests: [unique, not_null]
+      - name: mqls
+        description: MQLs in the channel; real.
+      - name: spend_brl
+        description: Sum of modeled cost per lead over the channel's MQLs; modeled.
+      - name: closed_deals
+        description: Closed deals from the channel's MQLs; real.
+      - name: activated_sellers
+        description: Closed-deal sellers with any delivered order, no time cutoff; real.
+      - name: spine_sellers
+        description: Funnel-linked sellers of the channel present in int_seller_months; real.
+      - name: seller_months_at_risk
+        description: Linked spine rows that are subscribed or churn; modeled (subscription is modeled billing).
+      - name: churn_events
+        description: Linked spine rows with movement_type churn; modeled (churn follows modeled subscription).
+      - name: arpa_brl
+        description: Average modeled MRR over the channel's subscribed linked spine rows; modeled.
+      - name: monthly_churn_rate
+        description: Churn events over seller-months at risk, channel's own or pooled per churn_source; modeled.
+      - name: churn_source
+        description: Whether the rate is the channel's own or pooled over all linked sellers; modeled.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [channel, pooled]
+      - name: cac_brl
+        description: spend_brl / activated_sellers, NULL when no activated sellers; modeled.
+      - name: ltv_brl
+        description: arpa_brl * gross_margin / monthly_churn_rate; modeled.
+      - name: ltv_to_cac
+        description: ltv_brl / cac_brl; modeled.
+      - name: payback_months
+        description: cac_brl / (arpa_brl * gross_margin); modeled.
+
+unit_tests:
+  - name: fct_channel_unit_economics_channel_vs_pooled_and_folding
+    description: >
+      min_n 2, min_churn_events 1. origin_a has its own churn (channel rate 1/4), origin_b has none
+      (pooled 1/10), origin_c has one spine seller and folds into 'other' (pooled).
+    model: fct_channel_unit_economics
+    given:
+      - input: ref('stg_assumptions__billing')
+        rows:
+          - {gross_margin: 0.5, min_n: 2, min_churn_events: 1}
+      - input: ref('stg_assumptions__channel_spend')
+        rows:
+          - {channel: origin_a, cost_per_lead_brl: 10}
+          - {channel: origin_b, cost_per_lead_brl: 20}
+          - {channel: origin_c, cost_per_lead_brl: 30}
+      - input: ref('stg_funnel__mqls')
+        rows:
+          - {mql_id: mql_0001, origin: origin_a}
+          - {mql_id: mql_0002, origin: origin_a}
+          - {mql_id: mql_0003, origin: origin_b}
+          - {mql_id: mql_0004, origin: origin_b}
+          - {mql_id: mql_0005, origin: origin_c}
+          - {mql_id: mql_0006, origin: origin_c}
+      - input: ref('stg_funnel__closed_deals')
+        rows:
+          - {mql_id: mql_0001, seller_id: seller_0001}
+          - {mql_id: mql_0002, seller_id: seller_0002}
+          - {mql_id: mql_0003, seller_id: seller_0003}
+          - {mql_id: mql_0004, seller_id: seller_0004}
+          - {mql_id: mql_0005, seller_id: seller_0005}
+      - input: ref('stg_ecommerce__orders')
+        rows:
+          - {order_id: order_0001, is_delivered: true}
+      - input: ref('stg_ecommerce__order_items')
+        rows:
+          - {order_id: order_0001, seller_id: seller_0001}
+      - input: ref('int_seller_months')
+        rows:
+          - {seller_id: seller_0001, is_funnel_linked: true, origin: origin_a, is_subscribed: true, mrr: 100, movement_type: new}
+          - {seller_id: seller_0001, is_funnel_linked: true, origin: origin_a, is_subscribed: false, mrr: 0, movement_type: churn}
+          - {seller_id: seller_0002, is_funnel_linked: true, origin: origin_a, is_subscribed: true, mrr: 100, movement_type: new}
+          - {seller_id: seller_0002, is_funnel_linked: true, origin: origin_a, is_subscribed: true, mrr: 100, movement_type: none}
+          - {seller_id: seller_0003, is_funnel_linked: true, origin: origin_b, is_subscribed: true, mrr: 100, movement_type: new}
+          - {seller_id: seller_0003, is_funnel_linked: true, origin: origin_b, is_subscribed: true, mrr: 100, movement_type: none}
+          - {seller_id: seller_0004, is_funnel_linked: true, origin: origin_b, is_subscribed: true, mrr: 100, movement_type: new}
+          - {seller_id: seller_0004, is_funnel_linked: true, origin: origin_b, is_subscribed: true, mrr: 100, movement_type: none}
+          - {seller_id: seller_0005, is_funnel_linked: true, origin: origin_c, is_subscribed: true, mrr: 100, movement_type: new}
+          - {seller_id: seller_0005, is_funnel_linked: true, origin: origin_c, is_subscribed: true, mrr: 100, movement_type: none}
+    expect:
+      rows:
+        - {channel: origin_a, mqls: 2, closed_deals: 2, spine_sellers: 2, churn_events: 1, seller_months_at_risk: 4, churn_source: channel, monthly_churn_rate: 0.25}
+        - {channel: origin_b, mqls: 2, closed_deals: 2, spine_sellers: 2, churn_events: 0, seller_months_at_risk: 4, churn_source: pooled, monthly_churn_rate: 0.1}
+        - {channel: other, mqls: 2, closed_deals: 1, spine_sellers: 1, churn_events: 0, seller_months_at_risk: 2, churn_source: pooled, monthly_churn_rate: 0.1}

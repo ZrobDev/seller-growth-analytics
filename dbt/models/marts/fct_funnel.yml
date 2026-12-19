@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: fct_funnel
+    description: >
+      Sales funnel per MQL month and origin. MQLs, closed deals and first sales are real Olist
+      behaviour (first sales are measured against a modeled window threshold). The retained_*
+      columns are Modeled: subscription state comes from the modeled billing spine.
+    columns:
+      - name: mql_month
+        description: "Month of the MQL's first contact. Real Olist behaviour."
+      - name: origin
+        description: "Marketing channel the MQL came from. Real Olist behaviour."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [organic_search, paid_search, social, unknown, direct_traffic, email, referral, other, display, other_publicities]
+      - name: mqls
+        description: "MQLs in the cell. Real Olist behaviour."
+      - name: closed_deals
+        description: "Of those MQLs, deals closed. Real Olist behaviour."
+      - name: first_sale_eligible_deals
+        description: "Closed deals whose first-sale window is fully observed by data_end. Real Olist behaviour against a modeled window threshold."
+      - name: first_sale_deals
+        description: "Eligible deals whose seller's first delivered order fell inside the first-sale window. Real Olist behaviour against a modeled window threshold."
+      - name: retained_eligible_deals
+        description: "First-sale-eligible deals whose retained-offset month is on or before observation_end. Modeled (subscription state from the modeled billing spine)."
+      - name: retained_deals
+        description: "Retained-eligible first-sale deals whose seller is subscribed at won_month plus the retained offset. Modeled (subscription state from the modeled billing spine)."
+      - name: close_rate
+        description: "closed_deals / mqls; NULL when mqls is 0. Real Olist behaviour."
+      - name: first_sale_rate
+        description: "first_sale_deals / first_sale_eligible_deals; NULL when the denominator is 0. Real Olist behaviour against a modeled window threshold."
+      - name: retained_rate
+        description: "retained_deals / retained_eligible_deals; NULL when the denominator is 0. Modeled (subscription state from the modeled billing spine)."
+      - name: funnel_key
+        description: "Unique key: YYYY-MM of mql_month plus origin. Real Olist behaviour."
+        data_tests: [unique, not_null]

@@ -25,3 +25,13 @@ sonnet-5.5 $2 in / $10 out / $0.10 cache read; opus-5.5 $4 in / $20 out / $0.20 
 | 2026-12-18 | C / staging review | de-reviewer | sonnet | 57,390 | 81 s | approve; 7 findings, 4 kept, 3 rejected | 0.11 |
 | 2026-12-18 | D / U5 int_seller_months | de-builder | sonnet | 49,221 | 90 s | done, 52/52 dbt | 0.10 |
 | 2026-12-18 | D / U5 review | de-reviewer | sonnet | 49,628 | 62 s | approve; 3 findings, 3 kept | 0.10 |
+| 2026-12-18 | E / U6 funnel mart | de-builder | sonnet | 56,509 | 129 s | done, 7/7 dbt | 0.11 |
+| 2026-12-18 | E / U7 MRR movements mart | de-builder | sonnet | 49,334 | 96 s | done, 6/6 dbt | 0.10 |
+| 2026-12-18 | E / U8 cohort mart | de-builder | sonnet | 46,929 | 59 s | done, 6/6 dbt | 0.09 |
+| 2026-12-18 | E / U9 unit economics mart | de-builder | sonnet | 64,238 | 151 s | done, 6/6 dbt | 0.13 |
+| 2026-12-18 | E / funnel + cohorts review | de-reviewer | sonnet | 52,394 | 62 s | changes requested; 4 findings, 4 kept | 0.10 |
+| 2026-12-18 | E / MRR + unit economics review | de-reviewer | sonnet | 59,083 | 78 s | approve; 5 findings, 3 kept, 2 rejected | 0.12 |
+| 2026-12-18 | E / U6 review fixes | de-builder | sonnet | 66,338 | 100 s | done, 290 first sales | 0.13 |
+| 2026-12-18 | E / U7 review fix | de-builder | sonnet | 56,437 | 89 s | done | 0.11 |
+| 2026-12-18 | E / U8 review fixes | de-builder | sonnet | 53,000 | 78 s | done | 0.11 |
+| 2026-12-18 | E / U9 review fixes | de-builder | sonnet | 77,914 | 103 s | done, unit test added | 0.16 |

@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: fct_seller_cohorts
+    description: >
+      Cohort retention for funnel-linked sellers, one row per (cohort_month, months_since_anchor).
+      Cohort is the first delivered-order month. Activity and GMV are real Olist behaviour;
+      subscription and MRR are modeled.
+    columns:
+      - name: cohort_month
+        description: Real. Month of the seller's first delivered order.
+      - name: months_since_anchor
+        description: Real. Whole months since the cohort month, 0 up to observation_end.
+      - name: cohort_sellers
+        description: Real. Funnel-linked sellers in the cohort, repeated on every row of the cohort.
+      - name: subscribed_sellers
+        description: Modeled. Cohort sellers subscribed that month under the billing assumptions.
+      - name: active_sellers
+        description: Real. Cohort sellers with at least one delivered order that month.
+      - name: retention_rate
+        description: Modeled. subscribed_sellers / cohort_sellers (double).
+      - name: active_rate
+        description: Real. active_sellers / cohort_sellers (double).
+      - name: mrr
+        description: Modeled. Sum of seller MRR in BRL for the cell.
+      - name: gmv
+        description: Real. Sum of delivered item price in BRL for the cell.
+      - name: mrr_retention
+        description: Modeled. Net revenue retention, cell mrr / the cohort's mrr at month 0 (double).
+      - name: cohort_key
+        description: Key, cohort month as YYYY-MM plus months_since_anchor.
+        data_tests: [unique, not_null]
