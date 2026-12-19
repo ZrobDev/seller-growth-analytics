@@ -1,0 +1,25 @@
+version: 2
+
+# Landed by `sga load` (src/sga/load.py). Every column is VARCHAR: staging casts.
+# Olist data, CC BY-NC-SA 4.0, pinned in SOURCES.lock.
+sources:
+  - name: olist_funnel
+    schema: raw
+    description: Olist marketing funnel (Kaggle olistbr/marketing-funnel-olist).
+    tables:
+      - name: marketing_qualified_leads
+      - name: closed_deals
+
+  - name: olist_ecommerce
+    schema: raw
+    description: Olist e-commerce orders (Kaggle olistbr/brazilian-ecommerce).
+    tables:
+      - name: orders
+      - name: order_items
+      - name: order_payments
+      - name: order_reviews
+      - name: customers
+      - name: sellers
+      - name: products
+      - name: product_category_name_translation
+      - name: geolocation

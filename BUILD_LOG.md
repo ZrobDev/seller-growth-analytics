@@ -14,3 +14,6 @@ sonnet-5.5 $2 in / $10 out / $0.10 cache read; opus-5.5 $4 in / $20 out / $0.20 
 | 2026-12-18 | plan / reuse-pattern scan | Explore | sonnet | 71,912 | 41 s | report | 0.14 |
 | 2026-12-18 | plan / agent-team scan | Explore | sonnet | 62,304 | 38 s | report | 0.12 |
 | 2026-12-18 | plan / v1 critique | architect | opus | 86,127 | 323 s | 8 findings, 8 kept | 0.34 |
+| 2026-12-18 | A / U1 download + load | de-builder | sonnet | 52,398 | 97 s | done, 61 tests | 0.10 |
+| 2026-12-18 | A / U1 review | de-reviewer | sonnet | 53,269 | 46 s | 6 findings, 6 kept | 0.11 |
+| 2026-12-18 | A / U1 review fixes | de-builder | sonnet | 64,587 | 84 s | done, 68 tests | 0.13 |
