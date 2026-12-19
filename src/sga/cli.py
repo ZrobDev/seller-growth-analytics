@@ -1,10 +1,12 @@
-"""sga command line: download and load."""
+"""sga command line: download, load and report."""
 
 import argparse
 import sys
+from pathlib import Path
 
 from sga.download import SgaError, download_all
 from sga.load import load_all
+from sga.report import write_report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -21,12 +23,18 @@ def main(argv: list[str] | None = None) -> int:
     ld.add_argument("--data-dir", default="data")
     ld.add_argument("--lock", default="SOURCES.lock")
     ld.add_argument("--assumptions-dir", default="assumptions")
+    r = sub.add_parser("report", help="Markdown summary of the built marts (aggregates only)")
+    r.add_argument("--out", default="report.md")
+    r.add_argument("--run-results", default="dbt/target/run_results.json")
+    r.add_argument("--sha", default="local", help="commit the report describes")
     a = p.parse_args(argv)
     try:
         if a.cmd == "download":
             download_all(a.lock, a.data_dir, a.dataset, a.write_lock)
-        else:
+        elif a.cmd == "load":
             load_all(a.lock, a.data_dir, a.assumptions_dir)
+        else:
+            write_report(Path(a.out), Path(a.run_results), a.sha)
     except SgaError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

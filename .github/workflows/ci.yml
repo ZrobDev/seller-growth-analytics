@@ -1,0 +1,89 @@
+# CI: ruff + pytest through the owner's reusable workflow, plus a full dbt build on the real Olist
+# data. pull_request only: a push to main repeats what the PR already proved.
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    uses: ZrobDev/devops-pipeline/.github/workflows/python-ci.yml@v1   # own repo: tag; third parties: SHA
+    with:
+      python-version: "3.13"
+      ruff: true
+
+  warehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install from the lockfile (fails if the lock is stale)
+        run: uv sync --frozen
+      - name: ruff format
+        run: uv run ruff format --check .
+      # The cache only saves a download. `sga download` re-checks every file's sha256 against
+      # SOURCES.lock and replaces anything that does not match, so a bad cache cannot reach dbt.
+      - name: Restore the pinned Olist files
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/raw
+          key: olist-raw-${{ hashFiles('SOURCES.lock') }}
+      - name: Download (pinned versions, sha256-checked)
+        run: uv run sga download
+      - name: Load into DuckDB
+        run: uv run sga load
+      - name: dbt build (models and every test)
+        run: uv run dbt build --project-dir dbt --profiles-dir dbt
+      - name: pytest against the built warehouse
+        run: uv run pytest -q
+      # Runs after a failure too, so the report shows what broke. Aggregates only.
+      - name: Warehouse report
+        if: ${{ !cancelled() }}
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: uv run sga report --out report.md --sha "$HEAD_SHA"
+      - name: Hand the report to the publish job
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: warehouse-report
+          path: report.md
+          retention-days: 7
+
+  # The only job that can write to the PR, and it runs no PR code: it downloads report.md and
+  # publishes it to the PR's Artifacts tab (public preview). Fork PRs get a read-only token,
+  # so they are skipped.
+  artifact:
+    needs: warehouse
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read        # the sample workflow GitHub publishes keeps this
+      pull-requests: write  # PUT /repos/{owner}/{repo}/pulls/{n}/artifacts/{name}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: warehouse-report
+      - name: Publish to the PR's Artifacts tab
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/artifacts/warehouse-report"
+          -f type=generic -f commit_oid="$HEAD_SHA" -F body=@report.md
