@@ -23,3 +23,10 @@ sources:
       - name: products
       - name: product_category_name_translation
       - name: geolocation
+
+  - name: assumptions
+    schema: raw
+    description: Modeled inputs from assumptions/*.yml, landed by `sga load` (all VARCHAR).
+    tables:
+      - name: assumption_billing
+      - name: assumption_spend

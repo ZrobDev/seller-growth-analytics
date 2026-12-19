@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_ecommerce__sellers
+    description: One row per seller, from raw.sellers.
+    columns:
+      - name: seller_id
+        description: Seller identifier, unique per seller.
+        data_tests: [unique, not_null]
+      - name: seller_zip_code_prefix
+        description: Five-character zip code prefix, kept as text.
+      - name: seller_city
+        description: Free-text seller city.
+      - name: seller_state
+        description: Seller state code.

@@ -17,3 +17,9 @@ sonnet-5.5 $2 in / $10 out / $0.10 cache read; opus-5.5 $4 in / $20 out / $0.20 
 | 2026-12-18 | A / U1 download + load | de-builder | sonnet | 52,398 | 97 s | done, 61 tests | 0.10 |
 | 2026-12-18 | A / U1 review | de-reviewer | sonnet | 53,269 | 46 s | 6 findings, 6 kept | 0.11 |
 | 2026-12-18 | A / U1 review fixes | de-builder | sonnet | 64,587 | 84 s | done, 68 tests | 0.13 |
+| 2026-12-18 | B / funnel scout | de-scout | haiku | 53,046 | 66 s | profile, nothing blocked | 0.01 |
+| 2026-12-18 | B / e-commerce scout | de-scout | haiku | 68,265 | 113 s | profile, nothing blocked | 0.01 |
+| 2026-12-18 | C / U2 funnel staging | de-builder | sonnet | 46,579 | 86 s | done, 12/12 dbt | 0.09 |
+| 2026-12-18 | C / U3 e-commerce staging | de-builder | sonnet | 48,149 | 118 s | done, 16/16 dbt | 0.10 |
+| 2026-12-18 | C / U4 assumptions + ADR 0002 | de-builder | sonnet | 49,354 | 110 s | done, 18/18 dbt | 0.10 |
+| 2026-12-18 | C / staging review | de-reviewer | sonnet | 57,390 | 81 s | approve; 7 findings, 4 kept, 3 rejected | 0.11 |

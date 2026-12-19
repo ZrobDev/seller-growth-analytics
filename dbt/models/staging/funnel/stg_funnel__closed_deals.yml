@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: stg_funnel__closed_deals
+    description: One row per closed deal (won MQL), which is also one row per onboarded seller.
+    columns:
+      - name: mql_id
+        description: Id of the MQL that was won; one deal per MQL.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_funnel__mqls')
+                field: mql_id
+      - name: seller_id
+        description: Id of the seller created by the deal.
+        data_tests:
+          - unique
+          - not_null
+      - name: sdr_id
+        description: Id of the sales development representative who handled the lead.
+      - name: sr_id
+        description: Id of the sales representative who closed the deal.
+      - name: won_at
+        description: Timestamp the deal was won.
+        data_tests:
+          - not_null
+      - name: won_month
+        description: First day of the month the deal was won.
+      - name: business_segment
+        description: Declared business segment of the seller.
+      - name: lead_type
+        description: Type of lead as classified by sales.
+      - name: lead_behaviour_profile
+        description: Behaviour profile text as delivered; may hold several comma-joined values (not split in week 1).
+      - name: has_company
+        description: Whether the seller declared a company; mostly NULL.
+      - name: has_gtin
+        description: Whether the seller declared product GTIN codes; mostly NULL.
+      - name: average_stock
+        description: Declared average stock bucket; the literal 'unknown' is mapped to NULL.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1-5', '5-20', '20-50', '50-200', '200+']
+      - name: business_type
+        description: Declared business type.
+      - name: declared_product_catalog_size
+        description: Declared number of products in the catalog.
+      - name: declared_monthly_revenue
+        description: Declared monthly revenue; 0 most likely means not declared, so do not read it as real revenue.

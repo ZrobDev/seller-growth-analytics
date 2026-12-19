@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_ecommerce__orders
+    description: One row per Olist order, typed and renamed from raw.orders.
+    columns:
+      - name: order_id
+        description: Order identifier, unique per order.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: Customer identifier attached to the order.
+      - name: order_status
+        description: Order lifecycle status.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [delivered, shipped, canceled, unavailable, invoiced, processing, created, approved]
+      - name: purchased_at
+        description: Purchase timestamp.
+        data_tests: [not_null]
+      - name: purchase_month
+        description: First day of the purchase month, used to date GMV.
+      - name: approved_at
+        description: Payment approval timestamp, null if not approved.
+      - name: delivered_carrier_at
+        description: Timestamp the order was handed to the carrier, null if not yet.
+      - name: delivered_customer_at
+        description: Timestamp the customer received the order, null if not delivered.
+      - name: estimated_delivery_at
+        description: Estimated delivery timestamp given to the customer.
+      - name: is_delivered
+        description: True when order_status is delivered.

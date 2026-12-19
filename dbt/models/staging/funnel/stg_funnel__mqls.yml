@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_funnel__mqls
+    description: One row per marketing qualified lead (MQL), typed and with a missing origin set to 'unknown'.
+    columns:
+      - name: mql_id
+        description: Unique id of the marketing qualified lead.
+        data_tests:
+          - unique
+          - not_null
+      - name: first_contact_date
+        description: Date of the lead's first contact.
+      - name: first_contact_month
+        description: First day of the month of first contact.
+      - name: landing_page_id
+        description: Id of the landing page the lead signed up on.
+      - name: origin
+        description: Marketing channel the lead came from; a missing value is mapped to 'unknown'.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [organic_search, paid_search, social, unknown, direct_traffic, email, referral, other, display, other_publicities]
