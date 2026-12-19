@@ -37,3 +37,14 @@ sonnet-5.5 $2 in / $10 out / $0.10 cache read; opus-5.5 $4 in / $20 out / $0.20 
 | 2026-12-18 | E / U9 review fixes | de-builder | sonnet | 77,914 | 103 s | done, unit test added | 0.16 |
 | 2026-12-18 | F / U10 metrics.yml + ADR 0001/0003 | de-builder | sonnet | 60,518 | 91 s | done, 71 tests | 0.12 |
 | 2026-12-18 | F / review | de-reviewer | sonnet | 72,558 | 97 s | changes requested; 3 findings, 3 kept | 0.15 |
+
+## Week 1 totals (subagents)
+
+26 subagent runs: 23 sonnet (1,320,043 tokens), 2 haiku (121,311), 1 opus (86,127); 1,527,481
+tokens in all, **indicative** $2.99 at the input rates above (not money billed). The main session
+(opus) is not in these rows. `/cost` below is measured for this session, and it already includes
+the subagents' usage, so do not add it to the indicative total.
+
+| Date | Scope | Main-session usage (`/cost`) |
+|---|---|---|
+| 2026-12-18 | batch A to close (step 0 and planning ran in an earlier session) | $23.98 estimated at API rates (flat plan, not billed): opus $16.43, sonnet $4.68, fable $2.82, haiku $0.05; API time 1h 2m 40s, wall 2h 9m 19s |
