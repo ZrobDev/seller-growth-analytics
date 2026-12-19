@@ -1,0 +1,10 @@
+# Actions only. Python dependencies move by hand: uv.lock resolves no newer than pyproject's
+# exclude-newer date, and adding or bumping one is the owner's decision.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups: { actions: { patterns: ["*"] } }
+    cooldown: { default-days: 14 }   # matches the repo's two-week rule for new versions
+    open-pull-requests-limit: 5
