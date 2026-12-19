@@ -50,3 +50,40 @@ jobs:
         run: uv run dbt build --project-dir dbt --profiles-dir dbt
       - name: pytest against the built warehouse
         run: uv run pytest -q
+      # Runs after a failure too, so the report shows what broke. Aggregates only.
+      - name: Warehouse report
+        if: ${{ !cancelled() }}
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: uv run sga report --out report.md --sha "$HEAD_SHA"
+      - name: Hand the report to the publish job
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: warehouse-report
+          path: report.md
+          retention-days: 7
+
+  # The only job that can write to the PR, and it runs no PR code: it downloads report.md and
+  # publishes it to the PR's Artifacts tab (public preview). Fork PRs get a read-only token,
+  # so they are skipped.
+  artifact:
+    needs: warehouse
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read        # the sample workflow GitHub publishes keeps this
+      pull-requests: write  # PUT /repos/{owner}/{repo}/pulls/{n}/artifacts/{name}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: warehouse-report
+      - name: Publish to the PR's Artifacts tab
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/artifacts/warehouse-report"
+          -f type=generic -f commit_oid="$HEAD_SHA" -F body=@report.md
