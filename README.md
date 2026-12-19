@@ -10,6 +10,14 @@ downloaded at run time and never committed. The aggregates below carry the same 
 non-commercial. The code is MIT ([LICENSE](LICENSE)); security reports go through
 [SECURITY.md](SECURITY.md).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/stack-dark.png">
+  <img alt="Pipeline: Kaggle CSVs go through the sga CLI (pinned, sha256-checked) into DuckDB; dbt builds staging, the int_seller_months spine and the marts. Modeled assumptions feed the load, and GitHub Actions runs dbt build on every PR." src="docs/stack.png">
+</picture>
+
+Diagram made with [stack-diagram](https://github.com/caru-ini/stack-diagram) (MIT); its source is
+[`docs/diagram/`](docs/diagram/). Logos are trademarks of their owners.
+
 ## Real and modeled
 
 | Source | Real or modeled |
