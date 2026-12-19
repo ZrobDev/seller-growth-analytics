@@ -27,12 +27,37 @@ is private now and goes public later, so write everything as if it were public.
 - `.gitignore` is the one list of what must never be committed; `tests/test_repo_hygiene.py`
   fails if any file it excludes is tracked. Stage files by name, never `git add -A`.
 
-## Testing
+## Verify
 
-`uv run pytest -q` runs offline on synthetic fixtures. `uv run sga download && uv run sga load`
-fetches the pinned Kaggle versions (checked against `SOURCES.lock`) and loads `raw.*`.
-`uv run dbt build --project-dir dbt --profiles-dir dbt` builds and tests every model.
-`uv run ruff check . && uv run ruff format --check .`.
+Before claiming completion, state the task in one sentence. Choose checks from the
+[verification runbook](docs/verification.md) and announce the exact commands and passing
+criteria before running them. Run the checks and show actual output excerpts, excluding
+secrets and individual Olist records.
+
+Assess each requirement separately. Where relevant, check correctness, regressions, edge
+cases, unnecessary complexity, conventions, security, performance and maintainability.
+Never claim a skipped, interrupted, timed-out, failed or unexecuted check passed.
+For delegated work, stop and report after three attempts on the same failing item
+([loop constraints](loop-constraints.md)).
+
+Use this report format. Write “None” for empty sections.
+
+```markdown
+## Verification
+
+**Task:** [One sentence]
+
+### Verified
+| Requirement | Evidence | Result |
+|---|---|---|
+
+### Issues found
+| Severity | Finding | Recommended fix |
+|---|---|---|
+
+### Unverified
+- [What remains unchecked and why]
+```
 
 ## Memory
 
