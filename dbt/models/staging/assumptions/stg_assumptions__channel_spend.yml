@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: stg_assumptions__channel_spend
+    description: Modeled marketing cost per MQL by channel, one row per channel. Modeled, not Olist's real spend.
+    columns:
+      - name: channel
+        description: Olist MQL origin the modeled cost applies to.
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [organic_search, paid_search, social, direct_traffic, email, referral, display, other, other_publicities, unknown]
+      - name: cost_per_lead_brl
+        description: Modeled cost per MQL in BRL, illustrative and tunable.
+        data_tests: [not_null]

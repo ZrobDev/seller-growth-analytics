@@ -1,0 +1,12 @@
+description: Modeled billing and metric-definition inputs. Illustrative, not Olist's real prices.
+source: modeled
+rows:
+  - plan_fee_brl: 99.00            # monthly plan fee per subscribed seller
+    commission_rate: 0.10          # share of the seller's monthly GMV
+    gross_margin: 0.70             # platform margin on billed revenue, for LTV
+    churn_gap_months: 3            # consecutive months with no delivered order = churn, dated to the first
+    observation_end: 2018-05-01    # last complete month of order data (2018-08) minus 3
+    min_n: 30                      # minimum sellers for a channel's own churn rate / own channel
+    min_churn_events: 10           # minimum churn events for a channel's own churn rate, else pooled
+    first_sale_window_days: 90     # funnel stage: first sale within N days of close
+    retained_offset_months: 3      # funnel stage: still subscribed at close month + N

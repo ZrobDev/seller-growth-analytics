@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_assumptions__billing
+    description: Modeled billing and metric-definition inputs, one row. Modeled, not Olist's real prices.
+    columns:
+      - name: plan_fee_brl
+        description: Modeled monthly plan fee per subscribed seller, BRL.
+        data_tests: [not_null]
+      - name: commission_rate
+        description: Modeled commission as a share of the seller's monthly GMV.
+        data_tests: [not_null]
+      - name: gross_margin
+        description: Modeled platform margin on billed revenue, used for LTV.
+        data_tests: [not_null]
+      - name: churn_gap_months
+        description: Modeled definition, consecutive months without a delivered order that make a churn.
+        data_tests: [not_null]
+      - name: observation_end
+        description: Modeled cutoff, last month in which churn can be observed (data end minus the gap).
+        data_tests: [not_null]
+      - name: min_n
+        description: Modeled threshold, minimum sellers for a channel's own churn rate or own channel.
+        data_tests: [not_null]
+      - name: min_churn_events
+        description: Modeled threshold, minimum churn events for a channel's own churn rate, else pooled.
+        data_tests: [not_null]
+      - name: first_sale_window_days
+        description: Modeled funnel definition, first sale within N days of close.
+        data_tests: [not_null]
+      - name: retained_offset_months
+        description: Modeled funnel definition, still subscribed at close month plus N.
+        data_tests: [not_null]

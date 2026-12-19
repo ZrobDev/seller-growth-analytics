@@ -1,0 +1,23 @@
+description: Modeled marketing cost per MQL by channel, in BRL. Illustrative, not Olist's real spend.
+source: modeled
+rows:
+  - channel: organic_search
+    cost_per_lead_brl: 20
+  - channel: paid_search
+    cost_per_lead_brl: 60
+  - channel: social
+    cost_per_lead_brl: 45
+  - channel: direct_traffic
+    cost_per_lead_brl: 10
+  - channel: email
+    cost_per_lead_brl: 15
+  - channel: referral
+    cost_per_lead_brl: 30
+  - channel: display
+    cost_per_lead_brl: 80
+  - channel: other
+    cost_per_lead_brl: 25
+  - channel: other_publicities
+    cost_per_lead_brl: 40
+  - channel: unknown
+    cost_per_lead_brl: 25
