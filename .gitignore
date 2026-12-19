@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.p8
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# dbt
+target/
+dbt_packages/
+logs/
+dbt/.user.yml
+# raw Olist files (CC BY-NC-SA, downloaded at runtime) and the warehouse
+data/
+*.duckdb
+*.duckdb.wal
+*.zip
+# locally installed agent skills (not part of the project)
+.claude/
+.agents/
+skills-lock.json

@@ -1,0 +1,16 @@
+# Build log
+
+One row per agent run. `Tokens` is the total a subagent reports on completion. `Est. $` is
+**indicative only**: tokens × the model's API *input* rate, which overstates cached input
+(cache reads cost about 5% of that rate) and understates output. The build runs on a flat
+Claude plan, so no dollar here is money actually billed.
+Main-session rows record the session's own measured usage at batch end, where available.
+
+Rates (USD per MTok, API list, cached 2026-11-03): haiku-5.5 $0.10 in / $0.50 out;
+sonnet-5.5 $2 in / $10 out / $0.10 cache read; opus-5.5 $4 in / $20 out / $0.20 cache read.
+
+| Date | Batch / unit | Agent | Model | Tokens | Duration | Outcome | Est. $ |
+|---|---|---|---|---|---|---|---|
+| 2026-12-18 | plan / reuse-pattern scan | Explore | sonnet | 71,912 | 41 s | report | 0.14 |
+| 2026-12-18 | plan / agent-team scan | Explore | sonnet | 62,304 | 38 s | report | 0.12 |
+| 2026-12-18 | plan / v1 critique | architect | opus | 86,127 | 323 s | 8 findings, 8 kept | 0.34 |

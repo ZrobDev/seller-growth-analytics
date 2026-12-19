@@ -1,0 +1,13 @@
+sga:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Parallel builders each point SGA_DUCKDB_PATH at their own copy: DuckDB allows one writer
+      # per file. Relative paths resolve from the directory dbt runs in (the repo root).
+      path: "{{ env_var('SGA_DUCKDB_PATH', 'data/warehouse/sga.duckdb') }}"
+      schema: staging
+      threads: 1
+      settings:
+        # Spill to disk instead of sizing to the host's RAM.
+        memory_limit: 1GB

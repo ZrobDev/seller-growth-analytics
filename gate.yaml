@@ -1,0 +1,37 @@
+# Path gate for delegated work in this repo. Week 1 has no push, so the main session checks
+# `git status --porcelain` against it before every commit. A hit, or more files than maxFiles,
+# goes to the owner.
+version: 1
+
+denylist:
+  # Protected names are listed in two forms, because the gate matches the whole repo-relative
+  # path with Python's fnmatch: "**/x" needs a slash before x, so it misses x at the root, and
+  # "x/**" starts at the root, so it misses x in a subfolder. tests/test_gate.py checks both.
+  - ".env"
+  - "**/.env"
+  - ".env.*"
+  - "**/.env.*"
+  - "secrets/**"
+  - "**/secrets/**"
+  - "credentials/**"
+  - "**/credentials/**"
+  - "*_key*"
+  - "**/*_key*"
+  - "*_secret*"
+  - "**/*_secret*"
+  - "data/**"             # raw Olist files (CC BY-NC-SA) and the warehouse: never committed
+  - "*.duckdb"
+  - "**/*.duckdb"
+  - "*.zip"
+  - "**/*.zip"
+  - "*.pem"
+  - "**/*.pem"
+  # Privilege-bearing files: a change to any of these always goes to the owner.
+  - ".github/workflows/**"
+  - "gate.yaml"
+  - "loop-constraints.md"
+  - "pyproject.toml"
+  - "uv.lock"
+
+# A coherent change here (a mart plus its tests and docs) runs 10-15 files.
+maxFiles: 20

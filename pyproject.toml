@@ -1,0 +1,39 @@
+[project]
+name = "seller-growth-analytics"
+version = "0.1.0"
+description = "Growth analytics for marketplace sellers on Olist's public data: Kaggle -> DuckDB -> dbt."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "dbt-core==1.12.6",
+  "duckdb==1.5.6",
+  "dbt-duckdb==1.11.1",
+  "pyyaml==6.0.3",
+]
+
+[build-system]
+requires = ["uv_build==0.13.6"]
+build-backend = "uv_build"
+
+[project.scripts]
+sga = "sga.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest==9.2.0",
+  "ruff==0.17.3",
+]
+
+[tool.uv]
+# Every resolved version, transitive ones included, is at least two weeks old (AGENTS.md).
+exclude-newer = "2026-12-04T00:00:00Z"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv.build-backend]
+module-name = "sga"
