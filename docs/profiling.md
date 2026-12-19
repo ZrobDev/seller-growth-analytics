@@ -64,3 +64,22 @@ are sellers with no delivered order in the first 3 months after close. With the 
 close, most measured churn is sellers who never started selling, not active sellers who stopped.
 Exposure is short: 766 seller-months at risk over 345 linked sellers in the window (about 2.2 each), because closes cluster in
 2018-01 to 2018-05 and `observation_end` is 2018-05.
+
+## Q7. Churn under the approved anchor (first delivered order, every seller)
+
+The owner moved the billing anchor from the close month to the first delivered order (2026-12-18).
+Q7 recounts churn from the raw tables. The count matches `int_seller_months` exactly per origin:
+1,482 churn events dated up to 2018-05 over 2,445 sellers.
+
+| population | sellers | seller-months at risk | churn events | monthly churn |
+|---|---|---|---|---|
+| funnel-linked | 197 | 388 | 18 | 4.6% |
+| not linked | 2,248 | 15,391 | 1,464 | 9.5% |
+
+Linked sellers per origin (sellers / churn events): organic_search 62 / 6, paid_search 50 / 4,
+unknown 45 / 3, direct_traffic 16 / 2, social 12 / 1, referral 5 / 0, email 4 / 2, other 2 / 0,
+display 1 / 0. At-risk months are subscribed months plus churn months, from the spine.
+
+**Go/no-go trigger (plan):** under this anchor no channel reaches `min_churn_events` (10), so every
+channel would fall back to the pooled linked rate. That rate rests on 18 events. This is
+raised with the owner before Batch E.

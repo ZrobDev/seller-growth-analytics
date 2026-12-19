@@ -23,3 +23,5 @@ sonnet-5.5 $2 in / $10 out / $0.10 cache read; opus-5.5 $4 in / $20 out / $0.20 
 | 2026-12-18 | C / U3 e-commerce staging | de-builder | sonnet | 48,149 | 118 s | done, 16/16 dbt | 0.10 |
 | 2026-12-18 | C / U4 assumptions + ADR 0002 | de-builder | sonnet | 49,354 | 110 s | done, 18/18 dbt | 0.10 |
 | 2026-12-18 | C / staging review | de-reviewer | sonnet | 57,390 | 81 s | approve; 7 findings, 4 kept, 3 rejected | 0.11 |
+| 2026-12-18 | D / U5 int_seller_months | de-builder | sonnet | 49,221 | 90 s | done, 52/52 dbt | 0.10 |
+| 2026-12-18 | D / U5 review | de-reviewer | sonnet | 49,628 | 62 s | approve; 3 findings, 3 kept | 0.10 |

@@ -135,3 +135,44 @@ select origin is null as is_null, origin = 'unknown' as is_unknown_literal, coun
 from raw.marketing_qualified_leads
 group by all
 order by all;
+
+-- Q7. Churn under the owner-approved anchor (first delivered order month, every seller), from
+-- raw tables, independent of int_seller_months. Cross-checks the spine's churn count and the
+-- per-channel counts for min_n. Churn = 3+ consecutive inactive months, dated to the first,
+-- counted only when dated <= observation_end (2018-05), with activity observed to 2018-08.
+with params as (select 2018 * 12 + (5 - 1) as obs_end, 2018 * 12 + (8 - 1) as data_end),
+active as (
+    select distinct
+        i.seller_id,
+        year(o.order_purchase_timestamp::timestamp) * 12
+            + month(o.order_purchase_timestamp::timestamp) - 1 as m
+    from raw.order_items i
+    join raw.orders o using (order_id)
+    where o.order_status = 'delivered'
+),
+gaps as (
+    select seller_id, m as prev, lead(m) over (partition by seller_id order by m) as nxt
+    from active
+),
+anchors as (select seller_id, min(m) as anchor from active group by 1),
+events as (
+    select g.seller_id, g.prev + 1 as churn_m
+    from gaps g, params p
+    where g.prev + 1 <= p.obs_end
+      and (g.nxt is null or g.nxt - g.prev - 1 >= 3)
+),
+linked as (
+    select cd.seller_id, coalesce(m.origin, 'unknown') as origin
+    from raw.closed_deals cd
+    join raw.marketing_qualified_leads m using (mql_id)
+)
+select
+    coalesce(l.origin, '(not linked)') as origin,
+    count(*) as sellers_anchored_by_obs_end,
+    sum((select count(*) from events e where e.seller_id = a.seller_id)) as churn_events
+from anchors a
+cross join params p
+left join linked l using (seller_id)
+where a.anchor <= p.obs_end
+group by 1
+order by 2 desc;

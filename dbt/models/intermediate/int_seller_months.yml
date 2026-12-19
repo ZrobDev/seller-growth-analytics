@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: int_seller_months
+    description: >
+      One row per (seller, month), dense from the seller's first delivered-order month to
+      observation_end. Decides subscription, modeled MRR and MRR movements (billing is modeled,
+      activity is real). Marts only aggregate this table.
+    columns:
+      - name: seller_month_key
+        data_tests: [unique, not_null]
+      - name: seller_id
+        data_tests: [not_null]
+      - name: month
+        data_tests: [not_null]
+      - name: movement_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [new, expansion, contraction, churn, reactivation, none]
+
+unit_tests:
+  - name: int_seller_months_churn_and_reactivation
+    model: int_seller_months
+    given:
+      - input: ref('stg_assumptions__billing')
+        rows:
+          - {plan_fee_brl: 100, commission_rate: 0.1, churn_gap_months: 3, observation_end: '2024-08-01'}
+      - input: ref('stg_ecommerce__orders')
+        rows:
+          - {order_id: order_0001, purchase_month: '2024-01-01', is_delivered: true}
+          - {order_id: order_0002, purchase_month: '2024-04-01', is_delivered: true}
+          - {order_id: order_0003, purchase_month: '2024-08-01', is_delivered: true}
+          - {order_id: order_0004, purchase_month: '2024-06-01', is_delivered: true}
+          - {order_id: order_0005, purchase_month: '2024-07-01', is_delivered: true}
+          - {order_id: order_0006, purchase_month: '2024-11-01', is_delivered: true}
+      - input: ref('stg_ecommerce__order_items')
+        rows:
+          - {order_id: order_0001, order_item_id: 1, seller_id: seller_0001, price: 1000}
+          - {order_id: order_0002, order_item_id: 1, seller_id: seller_0001, price: 500}
+          - {order_id: order_0003, order_item_id: 1, seller_id: seller_0001, price: 200}
+          - {order_id: order_0004, order_item_id: 1, seller_id: seller_0002, price: 300}
+          - {order_id: order_0005, order_item_id: 1, seller_id: seller_0002, price: 500}
+          - {order_id: order_0006, order_item_id: 1, seller_id: seller_0001, price: 50}
+      - input: ref('stg_funnel__closed_deals')
+        rows: []
+        format: dict
+      - input: ref('stg_funnel__mqls')
+        rows: []
+        format: dict
+    expect:
+      rows:
+        - {seller_id: seller_0001, month: '2024-01-01', movement_type: new, is_subscribed: true, mrr: 200, prev_mrr: 0, mrr_delta: 200}
+        - {seller_id: seller_0001, month: '2024-02-01', movement_type: contraction, is_subscribed: true, mrr: 100, prev_mrr: 200, mrr_delta: -100}
+        - {seller_id: seller_0001, month: '2024-03-01', movement_type: none, is_subscribed: true, mrr: 100, prev_mrr: 100, mrr_delta: 0}
+        - {seller_id: seller_0001, month: '2024-04-01', movement_type: expansion, is_subscribed: true, mrr: 150, prev_mrr: 100, mrr_delta: 50}
+        - {seller_id: seller_0001, month: '2024-05-01', movement_type: churn, is_subscribed: false, mrr: 0, prev_mrr: 150, mrr_delta: -150}
+        - {seller_id: seller_0001, month: '2024-06-01', movement_type: none, is_subscribed: false, mrr: 0, prev_mrr: 0, mrr_delta: 0}
+        - {seller_id: seller_0001, month: '2024-07-01', movement_type: none, is_subscribed: false, mrr: 0, prev_mrr: 0, mrr_delta: 0}
+        - {seller_id: seller_0001, month: '2024-08-01', movement_type: reactivation, is_subscribed: true, mrr: 120, prev_mrr: 0, mrr_delta: 120}
+        - {seller_id: seller_0002, month: '2024-06-01', movement_type: new, is_subscribed: true, mrr: 130, prev_mrr: 0, mrr_delta: 130}
+        - {seller_id: seller_0002, month: '2024-07-01', movement_type: expansion, is_subscribed: true, mrr: 150, prev_mrr: 130, mrr_delta: 20}
+        - {seller_id: seller_0002, month: '2024-08-01', movement_type: churn, is_subscribed: false, mrr: 0, prev_mrr: 150, mrr_delta: -150}
