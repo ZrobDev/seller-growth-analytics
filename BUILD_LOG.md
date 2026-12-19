@@ -35,3 +35,5 @@ sonnet-5.5 $2 in / $10 out / $0.10 cache read; opus-5.5 $4 in / $20 out / $0.20 
 | 2026-12-18 | E / U7 review fix | de-builder | sonnet | 56,437 | 89 s | done | 0.11 |
 | 2026-12-18 | E / U8 review fixes | de-builder | sonnet | 53,000 | 78 s | done | 0.11 |
 | 2026-12-18 | E / U9 review fixes | de-builder | sonnet | 77,914 | 103 s | done, unit test added | 0.16 |
+| 2026-12-18 | F / U10 metrics.yml + ADR 0001/0003 | de-builder | sonnet | 60,518 | 91 s | done, 71 tests | 0.12 |
+| 2026-12-18 | F / review | de-reviewer | sonnet | 72,558 | 97 s | changes requested; 3 findings, 3 kept | 0.15 |

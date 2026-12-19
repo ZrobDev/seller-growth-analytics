@@ -1,0 +1,365 @@
+source: Olist Brazilian E-Commerce and Marketing Funnel datasets (Kaggle), CC BY-NC-SA 4.0, 2016-2018.
+  Not affiliated with Olist. Non-commercial use only; derived aggregates carry the same licence. Spend
+  and billing are modeled (assumptions/*.yml), not Olist figures.
+metrics:
+- name: funnel_mqls
+  model: marts.fct_funnel
+  column: mqls
+  kind: real
+  grain: one row per MQL month and origin
+  definition: Marketing-qualified leads whose first contact falls in the MQL month, by origin channel.
+- name: funnel_closed_deals
+  model: marts.fct_funnel
+  column: closed_deals
+  kind: real
+  grain: one row per MQL month and origin
+  definition: Of the cell's MQLs, those that became a closed deal (Olist closed_deals).
+- name: funnel_first_sale_eligible_deals
+  model: marts.fct_funnel
+  column: first_sale_eligible_deals
+  kind: real
+  grain: one row per MQL month and origin
+  definition: Closed deals whose first-sale window (a modeled threshold from assumptions/billing.yml)
+    is fully observed by the end of the data.
+  caveat: Windows and denominators use only fully observed periods (observation_end is 2018-05-01; delivered
+    orders end 2018-08).
+- name: funnel_first_sale_deals
+  model: marts.fct_funnel
+  column: first_sale_deals
+  kind: real
+  grain: one row per MQL month and origin
+  definition: Eligible deals whose seller's first delivered order fell inside the first-sale window after
+    the deal closed.
+  caveat: The window length is a modeled threshold; the order dates are real. Windows and denominators
+    use only fully observed periods (observation_end is 2018-05-01; delivered orders end 2018-08).
+- name: funnel_retained_eligible_deals
+  model: marts.fct_funnel
+  column: retained_eligible_deals
+  kind: modeled
+  grain: one row per MQL month and origin
+  definition: First-sale-eligible closed deals whose retained-offset month (won month plus the modeled
+    offset) is on or before observation_end. Denominator of retained_rate; it includes deals with no
+    first sale.
+  caveat: Windows and denominators use only fully observed periods (observation_end is 2018-05-01; delivered
+    orders end 2018-08). Modeled values are illustrative, not Olist prices.
+- name: funnel_retained_deals
+  model: marts.fct_funnel
+  column: retained_deals
+  kind: modeled
+  grain: one row per MQL month and origin
+  definition: Retained-eligible first-sale deals whose seller is subscribed at won month plus the retained
+    offset, per int_seller_months.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: funnel_close_rate
+  model: marts.fct_funnel
+  column: close_rate
+  kind: real
+  grain: one row per MQL month and origin
+  definition: closed_deals / mqls; NULL when mqls is 0.
+- name: funnel_first_sale_rate
+  model: marts.fct_funnel
+  column: first_sale_rate
+  kind: real
+  grain: one row per MQL month and origin
+  definition: first_sale_deals / first_sale_eligible_deals; NULL when the denominator is 0.
+  caveat: The window length is a modeled threshold. Windows and denominators use only fully observed periods
+    (observation_end is 2018-05-01; delivered orders end 2018-08).
+- name: funnel_retained_rate
+  model: marts.fct_funnel
+  column: retained_rate
+  kind: modeled
+  grain: one row per MQL month and origin
+  definition: retained_deals / retained_eligible_deals, so retained first-sale deals over all
+    retention-eligible deals (with or without a first sale); NULL when the denominator is 0.
+  caveat: Windows and denominators use only fully observed periods (observation_end is 2018-05-01; delivered
+    orders end 2018-08). Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_starting_mrr
+  model: marts.fct_mrr_movements
+  column: starting_mrr
+  kind: modeled
+  grain: one row per calendar month
+  definition: Sum over sellers of the previous month's MRR (monthly plan fee plus commission on GMV).
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_new_mrr
+  model: marts.fct_mrr_movements
+  column: new_mrr
+  kind: modeled
+  grain: one row per calendar month
+  definition: MRR added by sellers subscribing for the first time; positive. Subscription starts at the
+    seller's first delivered order month.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_expansion_mrr
+  model: marts.fct_mrr_movements
+  column: expansion_mrr
+  kind: modeled
+  grain: one row per calendar month
+  definition: MRR increase from already-subscribed sellers (higher commission); positive.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_contraction_mrr
+  model: marts.fct_mrr_movements
+  column: contraction_mrr
+  kind: modeled
+  grain: one row per calendar month
+  definition: MRR decrease from still-subscribed sellers (lower commission); negative.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_churned_mrr
+  model: marts.fct_mrr_movements
+  column: churned_mrr
+  kind: modeled
+  grain: one row per calendar month
+  definition: 'MRR lost from sellers who churned: 3 consecutive months with no delivered order, dated
+    to the first of them; negative.'
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_reactivation_mrr
+  model: marts.fct_mrr_movements
+  column: reactivation_mrr
+  kind: modeled
+  grain: one row per calendar month
+  definition: MRR added by previously churned sellers who ordered again; positive.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_ending_mrr
+  model: marts.fct_mrr_movements
+  column: ending_mrr
+  kind: modeled
+  grain: one row per calendar month
+  definition: Sum over sellers of the month's MRR; starting_mrr plus the five movements.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_arr
+  model: marts.fct_mrr_movements
+  column: arr
+  kind: modeled
+  grain: one row per calendar month
+  definition: ending_mrr times 12.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_subscribed_sellers
+  model: marts.fct_mrr_movements
+  column: subscribed_sellers
+  kind: modeled
+  grain: one row per calendar month
+  definition: Sellers subscribed in the month under the modeled billing rule over real order activity.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_new_sellers
+  model: marts.fct_mrr_movements
+  column: new_sellers
+  kind: modeled
+  grain: one row per calendar month
+  definition: Sellers with a new movement in the month.
+- name: mrr_movements_churned_sellers
+  model: marts.fct_mrr_movements
+  column: churned_sellers
+  kind: modeled
+  grain: one row per calendar month
+  definition: Sellers with a churn movement in the month, dated to the first month of the 3-month gap.
+  caveat: Churn needs the whole gap observed, so months after observation_end (2018-05) are not reliable
+    churn dates. Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_reactivated_sellers
+  model: marts.fct_mrr_movements
+  column: reactivated_sellers
+  kind: modeled
+  grain: one row per calendar month
+  definition: Sellers with a reactivation movement in the month.
+- name: mrr_movements_churned_sellers_linked
+  model: marts.fct_mrr_movements
+  column: churned_sellers_linked
+  kind: modeled
+  grain: one row per calendar month
+  definition: Churn movements of funnel-linked sellers (closed-deal sellers) in the month.
+  caveat: Only 18 such events by observation_end. Modeled values are illustrative, not Olist prices.
+- name: mrr_movements_gmv
+  model: marts.fct_mrr_movements
+  column: gmv
+  kind: real
+  grain: one row per calendar month
+  definition: Delivered-order item revenue (BRL) of all sellers in the month.
+- name: mrr_movements_nrr
+  model: marts.fct_mrr_movements
+  column: nrr
+  kind: modeled
+  grain: one row per calendar month
+  definition: 'Monthly net revenue retention: (starting + expansion + contraction + churned) / starting,
+    excluding new and reactivation; NULL when starting is 0.'
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: seller_cohorts_cohort_sellers
+  model: marts.fct_seller_cohorts
+  column: cohort_sellers
+  kind: real
+  grain: one row per cohort month and months since anchor (funnel-linked sellers)
+  definition: Funnel-linked sellers whose first delivered order is in the cohort month; repeated on every
+    row of the cohort.
+- name: seller_cohorts_subscribed_sellers
+  model: marts.fct_seller_cohorts
+  column: subscribed_sellers
+  kind: modeled
+  grain: one row per cohort month and months since anchor (funnel-linked sellers)
+  definition: Cohort sellers subscribed in the cell's month under the billing assumptions.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: seller_cohorts_active_sellers
+  model: marts.fct_seller_cohorts
+  column: active_sellers
+  kind: real
+  grain: one row per cohort month and months since anchor (funnel-linked sellers)
+  definition: Cohort sellers with at least one delivered order in the cell's month.
+- name: seller_cohorts_retention_rate
+  model: marts.fct_seller_cohorts
+  column: retention_rate
+  kind: modeled
+  grain: one row per cohort month and months since anchor (funnel-linked sellers)
+  definition: subscribed_sellers / cohort_sellers.
+  caveat: Months run from 0 up to observation_end only. Modeled values are illustrative, not Olist prices.
+- name: seller_cohorts_active_rate
+  model: marts.fct_seller_cohorts
+  column: active_rate
+  kind: real
+  grain: one row per cohort month and months since anchor (funnel-linked sellers)
+  definition: active_sellers / cohort_sellers.
+  caveat: Months run from 0 up to observation_end only.
+- name: seller_cohorts_mrr
+  model: marts.fct_seller_cohorts
+  column: mrr
+  kind: modeled
+  grain: one row per cohort month and months since anchor (funnel-linked sellers)
+  definition: Sum of seller MRR (BRL) in the cell.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: seller_cohorts_gmv
+  model: marts.fct_seller_cohorts
+  column: gmv
+  kind: real
+  grain: one row per cohort month and months since anchor (funnel-linked sellers)
+  definition: Sum of delivered item price (BRL) of the cohort's sellers in the cell.
+- name: seller_cohorts_mrr_retention
+  model: marts.fct_seller_cohorts
+  column: mrr_retention
+  kind: modeled
+  grain: one row per cohort month and months since anchor (funnel-linked sellers)
+  definition: 'Net revenue retention: the cell''s mrr divided by the cohort''s mrr at month 0.'
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: channel_unit_economics_mqls
+  model: marts.fct_channel_unit_economics
+  column: mqls
+  kind: real
+  grain: one row per output channel
+  definition: MQLs of the channel's origins; origins under min_n spine sellers are folded into 'other'.
+- name: channel_unit_economics_spend_brl
+  model: marts.fct_channel_unit_economics
+  column: spend_brl
+  kind: modeled
+  grain: one row per output channel
+  definition: Sum of modeled cost per MQL (assumptions/spend.yml) over the channel's MQLs.
+  caveat: Modeled values are illustrative, not Olist prices.
+- name: channel_unit_economics_closed_deals
+  model: marts.fct_channel_unit_economics
+  column: closed_deals
+  kind: real
+  grain: one row per output channel
+  definition: Closed deals from the channel's MQLs.
+- name: channel_unit_economics_activated_sellers
+  model: marts.fct_channel_unit_economics
+  column: activated_sellers
+  kind: real
+  grain: one row per output channel
+  definition: Closed-deal sellers with any delivered order, with no time cutoff.
+  caveat: CAC divides by all-time activated sellers, while LTV and ARPA use sellers who first sold by
+    observation_end (2018-05).
+- name: channel_unit_economics_spine_sellers
+  model: marts.fct_channel_unit_economics
+  column: spine_sellers
+  kind: real
+  grain: one row per output channel
+  definition: Funnel-linked sellers of the channel present in int_seller_months, i.e. who first sold by
+    observation_end (2018-05). This is the count tested against min_n (30).
+- name: channel_unit_economics_seller_months_at_risk
+  model: marts.fct_channel_unit_economics
+  column: seller_months_at_risk
+  kind: modeled
+  grain: one row per output channel
+  definition: Linked spine seller-months that are subscribed or churn.
+  caveat: 388 in total across all channels. Modeled values are illustrative, not Olist prices.
+- name: channel_unit_economics_churn_events
+  model: marts.fct_channel_unit_economics
+  column: churn_events
+  kind: modeled
+  grain: one row per output channel
+  definition: Linked spine seller-months with a churn movement.
+  caveat: 18 in total across all channels, under min_churn_events (10) in every channel. Modeled values
+    are illustrative, not Olist prices.
+- name: channel_unit_economics_arpa_brl
+  model: marts.fct_channel_unit_economics
+  column: arpa_brl
+  kind: modeled
+  grain: one row per output channel
+  definition: Average modeled MRR (BRL) over the channel's subscribed linked spine seller-months.
+  caveat: Uses sellers who first sold by observation_end (2018-05). Modeled values are illustrative, not
+    Olist prices.
+- name: channel_unit_economics_monthly_churn_rate
+  model: marts.fct_channel_unit_economics
+  column: monthly_churn_rate
+  kind: modeled
+  grain: one row per output channel
+  definition: churn_events / seller_months_at_risk, using the channel's own figures only when spine_sellers
+    >= 30 and churn_events >= 10, else the pooled linked rate.
+  caveat: Churn rests on 18 churn events over 388 linked seller-months at risk, so every channel uses
+    the pooled linked churn rate (churn_source = pooled); channel LTVs differ only by ARPA.
+- name: channel_unit_economics_cac_brl
+  model: marts.fct_channel_unit_economics
+  column: cac_brl
+  kind: modeled
+  grain: one row per output channel
+  definition: spend_brl / activated_sellers; NULL when there are none.
+  caveat: Counts all-time activated sellers, unlike LTV and ARPA. Modeled values are illustrative, not
+    Olist prices.
+- name: channel_unit_economics_ltv_brl
+  model: marts.fct_channel_unit_economics
+  column: ltv_brl
+  kind: modeled
+  grain: one row per output channel
+  definition: arpa_brl * gross_margin / monthly_churn_rate.
+  caveat: Churn rests on 18 churn events over 388 linked seller-months at risk, so every channel uses
+    the pooled linked churn rate (churn_source = pooled); channel LTVs differ only by ARPA. Modeled values
+    are illustrative, not Olist prices.
+- name: channel_unit_economics_ltv_to_cac
+  model: marts.fct_channel_unit_economics
+  column: ltv_to_cac
+  kind: modeled
+  grain: one row per output channel
+  definition: ltv_brl / cac_brl.
+  caveat: Churn rests on 18 churn events over 388 linked seller-months at risk, so every channel uses
+    the pooled linked churn rate (churn_source = pooled); channel LTVs differ only by ARPA. CAC and LTV
+    use different seller populations. Modeled values are illustrative, not Olist prices.
+- name: channel_unit_economics_payback_months
+  model: marts.fct_channel_unit_economics
+  column: payback_months
+  kind: modeled
+  grain: one row per output channel
+  definition: 'cac_brl / (arpa_brl * gross_margin): months of margin needed to recover CAC.'
+  caveat: CAC and ARPA use different seller populations. Modeled values are illustrative, not Olist prices.
+dimensions:
+- model: marts.fct_funnel
+  column: mql_month
+  description: Month of the MQL's first contact.
+- model: marts.fct_funnel
+  column: origin
+  description: MQL origin channel (organic_search, paid_search, social, unknown, direct_traffic, email,
+    referral, other, display, other_publicities).
+- model: marts.fct_funnel
+  column: funnel_key
+  description: 'Unique key: YYYY-MM of mql_month plus origin.'
+- model: marts.fct_mrr_movements
+  column: month
+  description: Calendar month (first day).
+- model: marts.fct_seller_cohorts
+  column: cohort_month
+  description: Month of the seller's first delivered order (the billing anchor).
+- model: marts.fct_seller_cohorts
+  column: months_since_anchor
+  description: Whole months since the cohort month, 0 up to observation_end.
+- model: marts.fct_seller_cohorts
+  column: cohort_key
+  description: 'Unique key: cohort month as YYYY-MM plus months_since_anchor.'
+- model: marts.fct_channel_unit_economics
+  column: channel
+  description: 'Output channel: an MQL origin, or ''other'' for origins folded for having fewer than min_n
+    (30) spine sellers.'
+- model: marts.fct_channel_unit_economics
+  column: churn_source
+  description: Whether the churn rate is the channel's own ('channel') or the pooled linked rate ('pooled');
+    every channel is pooled today.
