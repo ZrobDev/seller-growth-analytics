@@ -46,6 +46,12 @@ uv run pytest -q
 The warehouse is `data/warehouse/sga.duckdb`; set `SGA_DUCKDB_PATH` to use another file. To check
 a change, follow [`docs/verification.md`](docs/verification.md).
 
+To publish the marts to a Google Sheet, share the sheet with a service account as Editor, put
+`GOOGLE_SERVICE_ACCOUNT_JSON` (the account's JSON key) and `SGA_SHEET_ID` in the environment, and
+run `uv run sga export-sheet`. Each mart gets a tab, plus an `About` tab with the commit and
+licence; every run clears and rewrites them. The maintainer's run:
+`doppler run -p data-projects -c prd -- uv run sga export-sheet --sha "$(git rev-parse --short HEAD)"`.
+
 ## Models
 
 - `staging`: typed views over the raw Olist tables and the assumptions.

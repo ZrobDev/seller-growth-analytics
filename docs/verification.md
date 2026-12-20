@@ -77,6 +77,10 @@ uv run dbt build --project-dir dbt --profiles-dir dbt
 4. For changed assumptions compare loaded and staged values, units, channel coverage and
    effective thresholds with the YAML. Recalculate affected totals independently using the
    modeled inputs. Keep modeled spend and billing distinct from observed behavior.
+5. For a change to `sga export-sheet`, run it once against the maintainer's sheet (Doppler
+   `data-projects/prd`), then read the tabs back: each mart tab has the mart's row count plus two
+   (licence line and header), row 1 carries the CC BY-NC-SA credit, and a second run leaves the
+   counts unchanged.
 
 ## Independent reconciliation
 
