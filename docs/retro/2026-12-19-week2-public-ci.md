@@ -71,7 +71,7 @@ gh run list --branch main --workflow Security --limit 1 --json conclusion --jq '
 |---|---|---|
 | update | owner-approval-style.md | Add: approving a plan with "stop at each gate" still means stopping again before committing each `gate.yaml`-listed file (workflows, pyproject, uv.lock); the owner approved each one separately on 2026-12-19 |
 
-Status: pending
+Status: applied 2026-12-19
 
 ## Skill feedback
 none
@@ -79,7 +79,7 @@ none
 Status: none
 
 ## Graduation candidates
-- Before any command run outside the sandbox, `grep -c '\$TMPDIR'` on it prints 0; files shared with sandboxed steps use the absolute scratchpad path — test: 2 projects: linux-vps-hardening (2026-11-20 `2>$TMPDIR/e`), seller-growth-analytics (2026-12-19 `gh pr create --body-file`) → pass
+- Before any command run outside the sandbox, `grep -c '\$TMPDIR'` on it prints 0; files shared with sandboxed steps use the absolute scratchpad path — test: 2 projects: linux-vps-hardening (2026-11-20 `2>$TMPDIR/e`), seller-growth-analytics (2026-12-19 `gh pr create --body-file`) → pass, graduated 2026-12-19 (omarchy-workstation-setup 956802c, fedora-workstation-setup #129)
 - A mutation check asserts the named test reads FAIL, not SKIP — test: one project only → fails test
 
 ## Next session
