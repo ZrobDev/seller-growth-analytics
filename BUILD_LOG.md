@@ -49,3 +49,4 @@ the subagents' usage, so do not add it to the indicative total.
 |---|---|---|
 | 2026-12-18 | batch A to close (step 0 and planning ran in an earlier session) | $23.98 estimated at API rates (flat plan, not billed): opus $16.43, sonnet $4.68, fable $2.82, haiku $0.05; API time 1h 2m 40s, wall 2h 9m 19s |
 | 2026-12-19 | week-1 `/retro apply`, going public, week 2 steps 0-3 (#1-#5), retro | $14.08 estimated at API rates (flat plan, not billed): opus $12.73, fable $1.34, haiku $0.0002; mods' model calls $0.96 of the total; no subagents; API time 26m 43s, wall 3h 18m 35s |
+| 2026-12-19 | week-2 `/retro apply`, Sheet exporter (#7), retro-apply record and retro (#8) | $10.24 estimated at API rates (flat plan, not billed): opus $7.46, fable $2.78, haiku $0.0003; mods' model calls $0.49 of the total; no subagents; API time 14m 56s, wall 7h 33m 36s |
